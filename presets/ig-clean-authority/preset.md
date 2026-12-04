@@ -12,11 +12,15 @@ Feel: calm, expert, premium. Nothing flashy; the words and the data carry it.
 - Start on the hook sentence. End on a complete thought.
 
 ## Captions (the main visual)
-- `--mode reveal --font "Inter" --regular --size 62 --outline 0 --shadow 2 --words-per-line 6 --y 0.56` (1080×1920; use size 54 at 1920×1080).
-- Sentence case, white, medium weight, no box, no outline, soft shadow only.
-- Phrase chunks of 4–7 words on one line. The whole phrase shows at once; words not yet spoken are dimmed (about 40% opacity).
+- **Creator note (James clips): captions are static, with no animation at all.** `--mode static --font "Inter" --size 72 --outline 0 --shadow 4 --words-per-line 4 --y 0.885` (1080×1920). Regular weight read too thin on the upscaled footage; use bold.
+- Sentence case, white, no box, no outline, soft shadow only.
+- Phrase chunks of up to 4 words on one line; the whole phrase appears and disappears with no pop, scale or dimming.
 - Centered horizontally, just below the face / mid-chest.
 - No emojis, no colored highlight words.
+
+## Opening + name tag
+- **Never open on a text card.** Start on the speaker's face with the strongest line (cold open).
+- Name tag lower-third (`templates/name-tag.html`) slides in at ~1.5 s, holds ~3.5 s, at y≈1430 so it sits beside the beard, not on the face. Captions stay visible under it (`"hide_captions": false` in the assemble spec).
 
 ## Data graphics (full-screen, 1–2 per clip)
 - Templates: `templates/big-number.html`, `templates/bar-limit.html` (edit DATA, render with `scripts/render_html_video.mjs`, about 3 s render time per second of video).

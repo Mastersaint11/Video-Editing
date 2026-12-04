@@ -16,7 +16,7 @@ Writes <out>.words.json: the words that survived, with timestamps on the cut tim
 import argparse, json, subprocess
 
 
-def build_segments(edl, words, pad, max_gap):
+def build_segments(edl, words, pad, max_gap, keep_order=False):
     segs = []
     for item in edl:
         if "from_word" in item:
@@ -32,8 +32,8 @@ def build_segments(edl, words, pad, max_gap):
             segs.append([item["start"], item["end"]])
     segs = [[max(0.0, s), e] for s, e in segs]
     merged = []
-    for s, e in sorted(segs):
-        if merged and s <= merged[-1][1]:
+    for s, e in (segs if keep_order else sorted(segs)):
+        if merged and merged[-1][0] <= s <= merged[-1][1]:
             merged[-1][1] = max(merged[-1][1], e)
         else:
             merged.append([s, e])
@@ -44,7 +44,7 @@ def remap(words, segs):
     out, offset = [], 0.0
     for s, e in segs:
         for w in words:
-            if w["s"] >= s - 1e-3 and w["e"] <= e + 1e-3:
+            if w["s"] >= s - 1e-3 and w["e"] <= e + 1e-3 and not any(o["i"] == w["i"] for o in out[-40:]):
                 out.append({**w, "s": round(w["s"] - s + offset, 3), "e": round(w["e"] - s + offset, 3)})
         offset += e - s
     return out, offset
@@ -81,9 +81,10 @@ def main():
     ap.add_argument("video"); ap.add_argument("edl"); ap.add_argument("words"); ap.add_argument("out")
     ap.add_argument("--pad", type=float, default=0.06)
     ap.add_argument("--max-gap", type=float, default=0.35)
+    ap.add_argument("--keep-order", action="store_true", help="keep EDL order (e.g. a cold-open hook moved to the front)")
     a = ap.parse_args()
     edl, words = json.load(open(a.edl)), json.load(open(a.words))
-    segs = build_segments(edl, words, a.pad, a.max_gap)
+    segs = build_segments(edl, words, a.pad, a.max_gap, a.keep_order)
     render(a.video, segs, a.out)
     new_words, dur = remap(words, segs)
     json.dump(new_words, open(a.out.rsplit(".", 1)[0] + ".words.json", "w"), indent=0)

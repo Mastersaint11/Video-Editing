@@ -13,6 +13,7 @@ Colors are RGB hex. The current word is shown in the highlight color, slightly b
 Modes:
   --mode pop     (default) current word highlighted + scaled, group pops in
   --mode reveal  whole phrase visible; words already spoken are full white, upcoming words dimmed
+  --mode static  whole phrase on screen for its duration, no animation at all (creator's default for clips)
                  (clean "authority" look: --outline 0 --shadow 2, sentence case)
 Emphasis: set "emph": true on words in words.json -> drawn in --emph-font (e.g. a serif italic),
   --emph-scale bigger, in --emph-color. That gives the mixed sans + serif editorial look.
@@ -65,7 +66,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = []
     hi = ass_color(a.highlight); base = ass_color(a.color)
-    for g in groups(words, a.words_per_line):
+    gs = list(groups(words, a.words_per_line))
+    if a.mode == "static":
+        for i, g in enumerate(gs):
+            end = g[-1]["e"] + 0.15
+            if i + 1 < len(gs):
+                nxt = gs[i + 1][0]["s"]
+                end = nxt if nxt - g[-1]["e"] < 0.4 else min(end, nxt)   # no flicker between close phrases
+            t = " ".join((x["w"].upper() if a.upper else x["w"]) for x in g)
+            y = int(a.h * layout_y(a, (g[0]["s"] + g[-1]["e"]) / 2))
+            lines.append(f"Dialogue: 0,{ts(g[0]['s'])},{ts(end)},Cap,,0,0,0,,{{\\pos({a.w // 2},{y})}}{t}")
+        return head + "\n".join(lines) + "\n"
+    for g in gs:
         for k, w in enumerate(g):
             start = w["s"]
             end = g[k + 1]["s"] if k + 1 < len(g) else g[-1]["e"] + 0.15
@@ -104,7 +116,7 @@ def main():
     ap.add_argument("--layout", help="layout.json from podcast_vertical.py: captions sit on the seam in split shots")
     ap.add_argument("--y-split", type=float, default=0.5, help="caption y during split (stacked) shots")
     ap.add_argument("--hide", help="JSON list of [start,end] ranges with no captions (full-screen graphics)")
-    ap.add_argument("--mode", choices=["pop", "reveal"], default="pop")
+    ap.add_argument("--mode", choices=["pop", "reveal", "static"], default="pop")
     ap.add_argument("--regular", action="store_true", help="non-bold base weight")
     ap.add_argument("--outline", type=int); ap.add_argument("--shadow", type=int)
     ap.add_argument("--emph-font", default="Playfair Display"); ap.add_argument("--emph-color", default="FFFFFF")

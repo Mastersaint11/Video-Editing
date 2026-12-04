@@ -1,0 +1,68 @@
+[
+ {
+  "from_word": 5597,
+  "to_word": 5605,
+  "note": "Q: could sales be replaced by AI?",
+  "speaker": "left"
+ },
+ {
+  "from_word": 5609,
+  "to_word": 5616,
+  "note": "SDRs being replaced",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5633,
+  "to_word": 5653,
+  "note": "really good = no worry",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5659,
+  "to_word": 5668,
+  "note": "mediocre = replaced",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5669,
+  "to_word": 5675,
+  "note": "not there yet with",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5679,
+  "to_word": 5696,
+  "note": "closers, human touchpoint, trust",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5705,
+  "to_word": 5718,
+  "note": "Q: why can't high ticket be done over text?",
+  "speaker": "left"
+ },
+ {
+  "from_word": 5719,
+  "to_word": 5724,
+  "note": "I think it can",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5739,
+  "to_word": 5746,
+  "note": "most of those conversations are through text",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5789,
+  "to_word": 5800,
+  "note": "I prefer most deals through text",
+  "speaker": "right"
+ },
+ {
+  "from_word": 5801,
+  "to_word": 5816,
+  "note": "most relationships/businesses through text",
+  "speaker": "right"
+ }
+]
