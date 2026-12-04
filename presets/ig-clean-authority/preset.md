@@ -19,6 +19,7 @@ Feel: calm, expert, premium. Nothing flashy; the words and the data carry it.
 - No emojis, no colored highlight words.
 
 ## Data graphics (full-screen, 1–2 per clip)
+- Templates: `templates/big-number.html`, `templates/bar-limit.html` (edit DATA, render with `scripts/render_html_video.mjs`, about 3 s render time per second of video).
 - Only where the speaker says a number, a limit, a comparison or "the biggest X".
 - Background: near-black #0E0F10 with a soft radial vignette (lighter center #1A1B1C).
 - Small label at the top: uppercase, letter-spaced 3px, #BDBDBD, about 22px: "THE BIGGEST RISK".

@@ -16,5 +16,8 @@ HyperFrames, by HeyGen, is open source: github.com/heygen-com/hyperframes. Follo
 ## QA (always)
 For each graphic: extract 3 frames (in, middle, out) composited over the A-roll, and check text spelling, centering, safe margins (5% from edges), contrast, and that nothing is cut off. Fix and re-render before moving on.
 
-## Without HyperFrames
+## Without HyperFrames (works today)
+`node scripts/render_html_video.mjs page.html out.mov W H FPS SECONDS` renders any animated HTML page frame-accurately (CSS animations are seeked per frame; pages can define `window.renderFrame(t)` for counters and charts). `.mov` gives a transparent ProRes 4444 overlay, `.mp4` an opaque card. Preset templates live in `presets/<name>/templates/`.
+
+## Still images
 For simple text graphics, `scripts/render_html.mjs` renders still PNG cards, and ffmpeg can animate those (fade/scale). Use this as a fallback only.
