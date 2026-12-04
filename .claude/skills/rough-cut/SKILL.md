@@ -8,6 +8,7 @@ description: Cut the A-roll. Transcribes with WhisperX (word-level timestamps), 
 1. Transcribe each clip:
    `python3 scripts/transcribe.py <clip> projects/<p>/cache/<clip-name>/`
    This gives `words.json` (indexed words) and `transcript.txt` (sentences with `#first-#last` word indices).
+   On CPU (no GPU), use `--model small.en` for anything over ~10 min (55 min takes ~10 min on 4 cores). If WhisperX errors about `punkt_tab`, run `scripts/check_setup.sh` for the fix.
    For several clips, concatenate them first with ffmpeg concat, then transcribe once.
 2. Read `transcript.txt` top to bottom and work out the script the creator *meant* to say.
 3. Write `projects/<p>/edl.json`, a list of kept word ranges in order:

@@ -18,6 +18,9 @@ check git      git     "$pm git"
 check node     node    "$pm node"
 check yt-dlp   yt-dlp  "uv tool install yt-dlp   (or: pip install yt-dlp)"
 check whisperx whisperx "uv tool install whisperx  (or: pip install whisperx)"
+# WhisperX word alignment needs NLTK punkt_tab data
+if ls ~/nltk_data/tokenizers/punkt_tab >/dev/null 2>&1 || ls /usr/share/nltk_data/tokenizers/punkt_tab >/dev/null 2>&1; then echo "  ✅ nltk punkt_tab"
+else echo "  ❌ nltk punkt_tab  install: mkdir -p ~/nltk_data/tokenizers && curl -L https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/tokenizers/punkt_tab.zip -o /tmp/p.zip && python3 -m zipfile -e /tmp/p.zip ~/nltk_data/tokenizers/"; miss=$((miss+1)); fi
 if python3 -c "import numpy" 2>/dev/null; then echo "  ✅ numpy"; else echo "  ❌ numpy        install: pip install numpy"; miss=$((miss+1)); fi
 if node -e "require('playwright')" 2>/dev/null; then echo "  ✅ playwright (thumbnails)"; else echo "  ⚠️  playwright   install: npm i -g playwright && npx playwright install chromium"; fi
 if command -v hyperframes >/dev/null 2>&1 || [ -d .claude/skills/hyperframes ]; then echo "  ✅ hyperframes"; else echo "  ⚠️  hyperframes  see graphics-build skill (install project-scoped)"; fi
