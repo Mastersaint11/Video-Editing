@@ -40,8 +40,16 @@ def groups(words, n, max_gap=0.6):
         yield cur
 
 
+def layout_y(a, t):
+    """vertical caption position for time t, from a podcast_vertical layout.json if given"""
+    for seg in a.layouts:
+        if seg["start"] - 1e-3 <= t < seg["end"]:
+            return a.y_split if seg["layout"] == "split" else a.y
+    return a.y
+
+
 def build(words, a):
-    y = int(a.h * a.y)
+    a.layouts = json.load(open(a.layout)) if a.layout else []
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {a.w}
@@ -76,6 +84,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     parts.append(r"{\c" + hi + r"\fscx112\fscy112}" + t + r"{\c" + base + r"\fscx100\fscy100}")
                 else:
                     parts.append(t)
+            y = int(a.h * layout_y(a, (g[0]["s"] + g[-1]["e"]) / 2))  # layout at the middle of the phrase
             pop = r"{\pos(" + f"{a.w // 2},{y}" + r")}"
             if k == 0 and a.mode == "pop":  # the group pops in
                 pop += r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}"
@@ -92,6 +101,9 @@ def main():
     ap.add_argument("--color", default="FFFFFF"); ap.add_argument("--highlight", default="00D1FF")
     ap.add_argument("--y", type=float, default=0.78, help="vertical center, 0=top 1=bottom")
     ap.add_argument("--upper", action="store_true")
+    ap.add_argument("--layout", help="layout.json from podcast_vertical.py: captions sit on the seam in split shots")
+    ap.add_argument("--y-split", type=float, default=0.5, help="caption y during split (stacked) shots")
+    ap.add_argument("--hide", help="JSON list of [start,end] ranges with no captions (full-screen graphics)")
     ap.add_argument("--mode", choices=["pop", "reveal"], default="pop")
     ap.add_argument("--regular", action="store_true", help="non-bold base weight")
     ap.add_argument("--outline", type=int); ap.add_argument("--shadow", type=int)
@@ -102,6 +114,9 @@ def main():
     ap.add_argument("--duration", type=float); ap.add_argument("--fps", default="30")
     a = ap.parse_args()
     words = json.load(open(a.words))
+    if a.hide:
+        rng = json.load(open(a.hide))
+        words = [w for w in words if not any(s - 0.05 <= w["s"] < e for s, e in rng)]
     open(a.out, "w").write(build(words, a))
     print(f"captions -> {a.out}")
     if a.overlay:

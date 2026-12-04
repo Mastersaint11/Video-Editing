@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Question / hook card (ig-clean-authority). Full-screen, shows the interviewer's question as a headline.
+     Also used to cover unusable source frames (chapter cards, glitches). Edit DATA, render:
+     node scripts/render_html_video.mjs question-card.html g.mp4 1080 1920 30 <seconds> -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Inter; src: url("../../../../assets/fonts/Inter.ttf"); font-weight: 100 900; }
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;font-family:Inter,sans-serif;
+  background:radial-gradient(ellipse at 50% 45%, #1C1D1E 0%, #111213 55%, #0A0A0B 100%);}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:0 10vw}
+.label{color:#4CC26B;font-weight:700;font-size:1.9vh;letter-spacing:.45em;text-transform:uppercase}
+.head{color:#fff;font-weight:700;font-size:5.6vh;line-height:1.12;text-align:center;letter-spacing:-.01em}
+.head span{opacity:0;display:inline-block}
+.fade{position:absolute;inset:0;background:#000;pointer-events:none}
+</style></head><body>
+<div class="wrap"><div class="label" id="label"></div><div class="head" id="head"></div></div><div class="fade" id="fade"></div>
+<script>
+const DATA = { label: "THE QUESTION", text: "How much revenue did you guys do at Waller's event?", wordTimes: [0.31, 0.45, 0.711, 1.131, 1.291, 1.391, 1.631, 1.811, 1.931, 2.332], seconds: 2.75 };
+label.textContent = DATA.label;
+const words = DATA.text.split(" ");
+head.innerHTML = words.map(w => `<span>${w}</span>`).join(" ");
+const spans = [...head.children];
+// words reveal in time with the voice: pass wordTimes (seconds from card start) or spread evenly
+const times = DATA.wordTimes || words.map((_, k) => 0.1 + k * (DATA.seconds * 0.75) / words.length);
+window.renderFrame = t => {
+  spans.forEach((s, k) => { const p = Math.min(1, Math.max(0, (t - times[k]) / .18)); s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * .8}vh)`; });
+  fade.style.opacity = t < .12 ? 1 - t / .12 : t > DATA.seconds - .2 ? (t - (DATA.seconds - .2)) / .2 : 0;
+};
+window.renderFrame(DATA.seconds / 2);
+</script></body></html>

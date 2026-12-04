@@ -20,3 +20,9 @@
 - Final: ~/Downloads/
 - Shorts: 
 - Thumbnails: 
+
+## Clip 01: "$0 to $647K in 5 weeks" (v1 delivered)
+- EDL: clip01_edl.json (words 7342-7535, 35.3 s). Style: ig-clean-authority.
+- Vertical: scripts/podcast_vertical.py (split = host top / James bottom; full = face crop).
+- Graphics: g01 question card 0-2.75 s (also covers the source's blurred "Part 8" chapter card), g02 $647K 7.4-11.4 s, g03 "12-15 calls per day" 19.7-23.4 s (covers the source's own green callout, which the crop cut in half).
+- Lessons: **the source is the finished YT edit**; it has chapter cards (blurred bg + "Part N") and green callouts. Check every clip for them and cover them with our own cards.

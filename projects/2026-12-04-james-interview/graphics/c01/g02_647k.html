@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Big-number card (ig-clean-authority). Copy into projects/<p>/graphics/, edit DATA, render:
+     node scripts/render_html_video.mjs big-number.html g01.mp4 1080 1920 30 5 -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Inter; src: url("../../../../assets/fonts/Inter.ttf"); font-weight: 100 900; }
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;font-family:Inter,sans-serif;
+  background:radial-gradient(ellipse at 50% 45%, #1C1D1E 0%, #111213 55%, #0A0A0B 100%);}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;}
+.label{color:#BDBDBD;font-weight:600;font-size:2.0vh;letter-spacing:.45em;text-transform:uppercase;opacity:0;animation:in .5s ease-out .15s forwards}
+.num{color:#4CC26B;font-weight:800;font-size:17vh;line-height:1;letter-spacing:-.02em;opacity:0;animation:pop .6s cubic-bezier(.2,.9,.3,1.2) .35s forwards}
+.sub{color:#fff;font-weight:800;font-size:3.6vh;letter-spacing:.04em;text-transform:uppercase;opacity:0;animation:in .5s ease-out .7s forwards}
+.fade{position:absolute;inset:0;background:#000;animation:fade 5s linear forwards}
+@keyframes in{from{opacity:0;transform:translateY(1.2vh)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes fade{0%{opacity:1}5%{opacity:0}92%{opacity:0}100%{opacity:1}}
+</style></head><body>
+<div class="wrap"><div class="label" id="label"></div><div class="num" id="num"></div><div class="sub" id="sub"></div></div>
+<div class="fade"></div>
+<script>
+const DATA = { label: "OCT 14 → NOV 21", number: 647, prefix: "$", suffix: "K", sub: "CASH IN 5 WEEKS", countUp: true, countSeconds: 1.2 };
+label.textContent = DATA.label; sub.textContent = DATA.sub;
+const fmt = v => DATA.prefix + Math.round(v).toLocaleString("en-US") + DATA.suffix;
+window.renderFrame = t => { const p = DATA.countUp ? Math.min(1, Math.max(0, (t - .35) / DATA.countSeconds)) : 1;
+  num.textContent = fmt(DATA.number * (1 - Math.pow(1 - p, 3))); };
+window.renderFrame(5);
+</script></body></html>
