@@ -13,12 +13,18 @@ import argparse, json, os, subprocess, sys, tempfile
 
 
 def run_whisperx(video, out_dir, model, language):
+    try:
+        import torch
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    except ImportError:
+        device = "cpu"
+    compute = "float16" if device == "cuda" else "int8"  # int8 is ~4x faster on CPU
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, "audio.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-vn", "-ac", "1",
                     "-ar", "16000", wav], check=True)
     cmd = ["whisperx", wav, "--model", model, "--output_dir", tmp, "--output_format", "json",
-           "--compute_type", "int8" if sys.platform != "linux" else "float32"]
+           "--compute_type", compute, "--device", device, "--batch_size", "8"]
     if language:
         cmd += ["--language", language]
     subprocess.run(cmd, check=True)
@@ -50,7 +56,7 @@ def flatten(result):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("out_dir")
-    ap.add_argument("--model", default="large-v3"); ap.add_argument("--language", default="en")
+    ap.add_argument("--model", default="large-v3", help="on CPU use small.en/medium.en for long videos"); ap.add_argument("--language", default="en")
     a = ap.parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
     words, sentences = flatten(run_whisperx(a.video, a.out_dir, a.model, a.language))
