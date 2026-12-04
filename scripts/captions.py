@@ -9,6 +9,13 @@ Then either burn in:      ffmpeg -i cut.mp4 -vf "ass=out.ass" ...
 or render an overlay:     python3 scripts/captions.py ... --overlay out.mov --duration 123.4
 (transparent ProRes 4444 .mov for CapCut: drop it on a track above the video)
 Colors are RGB hex. The current word is shown in the highlight color, slightly bigger.
+
+Modes:
+  --mode pop     (default) current word highlighted + scaled, group pops in
+  --mode reveal  whole phrase visible; words already spoken are full white, upcoming words dimmed
+                 (clean "authority" look: --outline 0 --shadow 2, sentence case)
+Emphasis: set "emph": true on words in words.json -> drawn in --emph-font (e.g. a serif italic),
+  --emph-scale bigger, in --emph-color. That gives the mixed sans + serif editorial look.
 """
 import argparse, json, subprocess
 
@@ -43,7 +50,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{a.font},{a.size},{ass_color(a.color)},{ass_color(a.color)},&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,{max(2, a.size // 16)},{max(1, a.size // 30)},5,40,40,0,1
+Style: Cap,{a.font},{a.size},{ass_color(a.color)},{ass_color(a.color)},&H00000000,&H80000000,{0 if a.regular else 1},0,0,0,100,100,0,0,1,{a.size // 16 if a.outline is None else a.outline},{max(1, a.size // 30) if a.shadow is None else a.shadow},5,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -57,12 +64,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts = []
             for j, x in enumerate(g):
                 t = x["w"].upper() if a.upper else x["w"]
-                if j == k:
+                if x.get("emph"):
+                    sc = int(a.emph_scale * 100)
+                    t = (r"{\fn" + a.emph_font + r"\i1\c" + ass_color(a.emph_color) + rf"\fscx{sc}\fscy{sc}}}" + t
+                         + r"{\fn" + a.font + r"\i0\c" + base + r"\fscx100\fscy100}")
+                if a.mode == "reveal":
+                    if j > k:
+                        t = r"{\alpha&H99&}" + t + r"{\alpha&H00&}"
+                    parts.append(t)
+                elif j == k and not x.get("emph"):
                     parts.append(r"{\c" + hi + r"\fscx112\fscy112}" + t + r"{\c" + base + r"\fscx100\fscy100}")
                 else:
                     parts.append(t)
             pop = r"{\pos(" + f"{a.w // 2},{y}" + r")}"
-            if k == 0:  # the group pops in
+            if k == 0 and a.mode == "pop":  # the group pops in
                 pop += r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}"
             lines.append(f"Dialogue: 0,{ts(start)},{ts(end)},Cap,,0,0,0,,{pop}{' '.join(parts)}")
     return head + "\n".join(lines) + "\n"
@@ -77,6 +92,11 @@ def main():
     ap.add_argument("--color", default="FFFFFF"); ap.add_argument("--highlight", default="00D1FF")
     ap.add_argument("--y", type=float, default=0.78, help="vertical center, 0=top 1=bottom")
     ap.add_argument("--upper", action="store_true")
+    ap.add_argument("--mode", choices=["pop", "reveal"], default="pop")
+    ap.add_argument("--regular", action="store_true", help="non-bold base weight")
+    ap.add_argument("--outline", type=int); ap.add_argument("--shadow", type=int)
+    ap.add_argument("--emph-font", default="Playfair Display"); ap.add_argument("--emph-color", default="FFFFFF")
+    ap.add_argument("--emph-scale", type=float, default=1.35)
     ap.add_argument("--fontsdir", default="assets/fonts")
     ap.add_argument("--overlay", help="also render a transparent .mov overlay to this path")
     ap.add_argument("--duration", type=float); ap.add_argument("--fps", default="30")

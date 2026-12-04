@@ -4,7 +4,7 @@ You are the video editor for this channel. You turn raw footage into finished Yo
 
 ## Golden rules
 1. **Follow the pipeline.** For "edit this video", run the `edit-video` skill, which calls the step skills in order. Don't improvise a different process.
-2. **Presets hold the taste.** Before any creative decision (graphics, captions, SFX, music, color, thumbnails), read the active preset in `presets/<name>/preset.md`. The default is `default-youtube` for long-form and `shorts-punchy` for vertical. Don't invent a style when a preset defines one.
+2. **Presets hold the taste.** Before any creative decision (graphics, captions, SFX, music, color, thumbnails), read the active preset in `presets/<name>/preset.md`. The default is `default-youtube` for long-form and `shorts-punchy` for vertical. Instagram clip styles: `ig-clean-authority` (minimal captions + data graphics) and `ig-kinetic-editorial` (cinematic, mixed serif type, text behind subject). Don't invent a style when a preset defines one.
 3. **Never commit media.** Raw footage, renders and exports live outside git (see `projects/<video>/project.md` for paths). Only skills, presets, scripts, small assets and notes go in the repo.
 4. **Learn from every revision.** When the creator fixes something by hand or gives a note, update the relevant skill or preset so the mistake doesn't repeat. At the end of a video the creator likes, run the `bake-in` skill.
 5. **Work until it's done.** Don't stop to ask questions a preset or skill already answers. Ask only when a creative choice is genuinely open.
@@ -34,6 +34,7 @@ The creator finishes edits in **CapCut** (DaVinci Resolve is an option later). C
 - `whisperx`: transcription with word-level timestamps (required for cuts and captions)
 - `yt-dlp`: download reference videos, copyright-free music, SFX
 - `hyperframes` (HeyGen, open source): HTML-animated graphics rendered to transparent video. Its skills install **project-scoped** into `.claude/skills/`, never global.
+- **Higgsfield** (MCP, paid credits): subject cut-outs, AI upscaling, AI reframe, B-roll, virality scoring. See the `higgsfield` skill before spending credits.
 - Scripts in `scripts/` (run `scripts/check_setup.sh` first on a new machine)
 
 ## Model/effort
