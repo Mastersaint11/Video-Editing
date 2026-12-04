@@ -1,0 +1,26 @@
+# Media never goes in git
+*.mp4
+*.mov
+*.mkv
+*.m4a
+*.wav
+*.webm
+*.avi
+*.mxf
+*.braw
+*.prproj
+*.drp
+# small assets are allowed explicitly below
+!assets/sfx/*.wav
+# per-video working files
+projects/*/media/
+projects/*/renders/
+projects/*/handoff/
+projects/*/cache/
+!projects/_template/
+# python / node
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store

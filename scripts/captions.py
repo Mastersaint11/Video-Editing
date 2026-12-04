@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Word-by-word "pop" captions from a words.json (cut timeline).
+
+Usage:
+  python3 scripts/captions.py <words.json> <out.ass> [--w 1920 --h 1080] [--words-per-line 3]
+         [--font "Montserrat ExtraBold"] [--size 90] [--color FFFFFF] [--highlight 00D1FF]
+         [--y 0.78] [--upper]
+Then either burn in:      ffmpeg -i cut.mp4 -vf "ass=out.ass" ...
+or render an overlay:     python3 scripts/captions.py ... --overlay out.mov --duration 123.4
+(transparent ProRes 4444 .mov for CapCut: drop it on a track above the video)
+Colors are RGB hex. The current word is shown in the highlight color, slightly bigger.
+"""
+import argparse, json, subprocess
+
+
+def ass_color(rgb):  # RRGGBB -> &H00BBGGRR
+    return f"&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}".upper()
+
+
+def ts(t):
+    h, r = divmod(max(t, 0), 3600); m, s = divmod(r, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def groups(words, n, max_gap=0.6):
+    cur = []
+    for w in words:
+        if cur and (len(cur) >= n or w["s"] - cur[-1]["e"] > max_gap
+                    or cur[-1]["w"].endswith((".", "?", "!"))):
+            yield cur; cur = []
+        cur.append(w)
+    if cur:
+        yield cur
+
+
+def build(words, a):
+    y = int(a.h * a.y)
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {a.w}
+PlayResY: {a.h}
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,{a.font},{a.size},{ass_color(a.color)},{ass_color(a.color)},&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,{max(2, a.size // 16)},{max(1, a.size // 30)},5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = []
+    hi = ass_color(a.highlight); base = ass_color(a.color)
+    for g in groups(words, a.words_per_line):
+        for k, w in enumerate(g):
+            start = w["s"]
+            end = g[k + 1]["s"] if k + 1 < len(g) else g[-1]["e"] + 0.15
+            parts = []
+            for j, x in enumerate(g):
+                t = x["w"].upper() if a.upper else x["w"]
+                if j == k:
+                    parts.append(r"{\c" + hi + r"\fscx112\fscy112}" + t + r"{\c" + base + r"\fscx100\fscy100}")
+                else:
+                    parts.append(t)
+            pop = r"{\pos(" + f"{a.w // 2},{y}" + r")}"
+            if k == 0:  # the group pops in
+                pop += r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}"
+            lines.append(f"Dialogue: 0,{ts(start)},{ts(end)},Cap,,0,0,0,,{pop}{' '.join(parts)}")
+    return head + "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("words"); ap.add_argument("out")
+    ap.add_argument("--w", type=int, default=1920); ap.add_argument("--h", type=int, default=1080)
+    ap.add_argument("--words-per-line", type=int, default=3)
+    ap.add_argument("--font", default="Montserrat ExtraBold"); ap.add_argument("--size", type=int, default=90)
+    ap.add_argument("--color", default="FFFFFF"); ap.add_argument("--highlight", default="00D1FF")
+    ap.add_argument("--y", type=float, default=0.78, help="vertical center, 0=top 1=bottom")
+    ap.add_argument("--upper", action="store_true")
+    ap.add_argument("--fontsdir", default="assets/fonts")
+    ap.add_argument("--overlay", help="also render a transparent .mov overlay to this path")
+    ap.add_argument("--duration", type=float); ap.add_argument("--fps", default="30")
+    a = ap.parse_args()
+    words = json.load(open(a.words))
+    open(a.out, "w").write(build(words, a))
+    print(f"captions -> {a.out}")
+    if a.overlay:
+        dur = a.duration or (words[-1]["e"] + 0.5)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        f"color=c=black@0.0:s={a.w}x{a.h}:r={a.fps}:d={dur:.3f},format=rgba",
+                        "-vf", f"ass={a.out}:fontsdir={a.fontsdir}:alpha=1",
+                        "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le",
+                        a.overlay], check=True)
+        print(f"overlay -> {a.overlay}")
+
+
+if __name__ == "__main__":
+    main()
